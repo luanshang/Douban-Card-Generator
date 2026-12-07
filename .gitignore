@@ -1,0 +1,6 @@
+/target/
+/dist/
+douban_glass_config.json
+*.log
+.DS_Store
+Thumbs.db

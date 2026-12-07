@@ -1,0 +1,241 @@
+/* 还原夸克圈 huux_tinymce/tinymce/style.css 豆瓣卡片预览样式 */
+.preview-card-body {
+    font-family: "Microsoft YaHei", "微软雅黑", SimHei, sans-serif;
+    color: #333;
+    line-height: 1.6;
+}
+
+.preview-card-body img {
+    max-width: 100%;
+    height: auto;
+    border-color: transparent;
+}
+
+.movie-info {
+    padding: 7px;
+    border-radius: 5px;
+    box-shadow: 0 2px 4px rgba(26, 26, 26, .1);
+    display: flex;
+    align-items: center;
+    background:
+        linear-gradient(90deg, #ffffff 8.56%, rgba(255, 255, 255, 0) 54.21%),
+        radial-gradient(38.36% 126.97% at 0.79% 79.32%, rgba(0, 115, 255, 0.15) 0%, rgba(255, 255, 255, 0) 100%),
+        radial-gradient(37.51% 157.39% at 83.12% 10.83%, rgba(0, 115, 255, 0.15) 0%, rgba(255, 255, 255, 0) 100%),
+        radial-gradient(23.44% 59.26% at 0.42% 0%, rgba(255, 132, 0, 0.15) 0%, rgba(255, 255, 255, 0) 100%),
+        radial-gradient(24.48% 60.57% at 67.76% 90.07%, rgba(255, 132, 0, 0.15) 0%, rgba(255, 255, 255, 0) 100%),
+        radial-gradient(168.43% 350.01% at 57.43% 23.44%, #f6f8fb 1.42%, rgba(243, 247, 254, 0) 100%),
+        linear-gradient(0deg, #ffffff, #ffffff),
+        #f6f8fb;
+}
+
+.movie-img {
+    width: 233px !important;
+    padding: 30px 15px 20px 15px;
+    border-radius: 10px;
+    background: #fff;
+    background-image: url("https://www.kuakeq.com/upload/images/OHmeUq.webp");
+    background-size: cover;
+    background-position: center;
+    margin-right: 20px;
+    flex-shrink: 0;
+}
+
+.movie-info img {
+    max-width: 203px !important;
+    object-fit: cover;
+    border-radius: 5px;
+    margin-right: 20px;
+}
+
+.movie-info-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.movie-info p {
+    font-size: 14px;
+    color: #666;
+    margin: 0 0 5px 0;
+}
+
+.movie-title {
+    font-size: 20px;
+    margin-bottom: 10px;
+    position: relative;
+    display: inline-block;
+    padding-bottom: 2px;
+    font-weight: 600;
+    color: #222;
+}
+
+.year {
+    color: #888;
+    font-size: 16px;
+    margin-left: 4px;
+    font-weight: normal;
+}
+
+.badge-vlo1 {
+    background: linear-gradient(135deg, #0047abb0 0%, #6b8cff5e 100%);
+    color: #ffffff;
+    border-radius: 5px;
+    padding: 2px 6px;
+    margin-left: 9px;
+    font-size: 11px;
+    font-weight: bold;
+    display: inline-block;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.badge-vlo2 {
+    background: linear-gradient(135deg, #FF6B6B 0%, #FFA1A1 100%);
+    color: #ffffff;
+    border-radius: 5px;
+    padding: 2px 6px;
+    margin-left: 9px;
+    font-size: 11px;
+    font-weight: bold;
+    display: inline-block;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.content-list {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-height: 3em;
+    line-height: 1.5em;
+    color: #9aa0a7 !important;
+}
+
+.actor-list {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-height: 3em;
+    line-height: 1.5em;
+}
+
+.douban-logo {
+    color: #fff;
+    background-color: #47d05e;
+    padding: .4px 3px;
+    border-radius: 3px;
+    font-size: .9em;
+    line-height: 1.2;
+    font-weight: 700;
+    margin-right: .3em;
+    vertical-align: .5px;
+}
+
+.imdb-logo {
+    background-color: #ffe7a0;
+    color: #3c3b3b;
+    padding: .1px 6px;
+    border-radius: 3px;
+    font-size: .9em;
+    line-height: 1.2;
+    font-weight: 700;
+    margin-right: .5em;
+    vertical-align: .5px;
+}
+
+.preview-card-body h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #4a4b4f;
+    padding: .5rem 1rem;
+    background: #fff;
+    border-radius: 8px;
+    display: inline-block;
+    transform: skewX(-5deg);
+    margin-top: 18px;
+    position: relative;
+}
+
+.preview-card-body h3::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: #3b82f6;
+    border-radius: 8px 0 0 8px;
+}
+
+.preview-card-body h4 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    margin-top: 15px;
+}
+
+.preview-card-body h4::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #5594f7;
+    margin-right: 10px;
+    box-shadow: 0 0 0 4px rgba(85, 163, 247, 0.1);
+}
+
+.preview-card-body h5 {
+    font-size: 16px;
+    color: #333;
+    background: #ebedf2;
+    padding: 5px 10px 6px;
+    margin: 12px 0 6px;
+    font-weight: 600;
+    border-left: 4px solid #cacbcb;
+    border-radius: 5px;
+}
+
+.custom-blockquote {
+    background: linear-gradient(135deg, rgb(116 235 213 / 7%), rgb(159 172 230 / 10%));
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    margin: 15px 0;
+    padding: 20px 20px;
+    position: relative;
+    display: block;
+}
+
+.custom-blockquote::before {
+    color: #aaa;
+    content: open-quote;
+    font-size: 4em;
+    line-height: 0.1em;
+    margin-right: 10px;
+    vertical-align: -0.4em;
+}
+
+.custom-blockquote::after {
+    color: #bbb;
+    content: close-quote;
+    font-size: 4em;
+    line-height: 0.1em;
+    opacity: 0.7;
+    position: absolute;
+    right: 20px;
+    bottom: 10px;
+}
+
+@media (max-width: 767px) {
+    .movie-info {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .movie-img {
+        width: 100% !important;
+        padding: 20px;
+        margin: 0 0 12px 0;
+    }
+}

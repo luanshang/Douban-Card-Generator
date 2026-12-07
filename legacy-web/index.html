@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一键获取豆瓣发帖模板</title>
+  <link rel="stylesheet" href="/preview.css" />
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e2e8f0;
+      --success: #16a34a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 100%;
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      padding: 24px 28px;
+      border: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .subtitle {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .btn {
+      height: 44px;
+      padding: 0 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+      height: 36px;
+      padding: 0 14px;
+      font-size: 13px;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+      height: 36px;
+      padding: 0 14px;
+      font-size: 13px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 14px;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 36px;
+      font-size: 13px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      outline: none;
+    }
+
+    .checkbox-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .status-bar {
+      min-height: 22px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .status-bar.error { color: #dc2626; }
+
+    .tips {
+      margin-top: 18px;
+      padding: 12px 14px;
+      background: #eff6ff;
+      border-radius: 10px;
+      color: #1e40af;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    /* 弹窗遮罩 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 780px;
+      max-height: 88vh;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal.large { max-width: 920px; }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: var(--muted);
+      line-height: 1;
+      padding: 4px 8px;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* 搜索结果列表 */
+    .select-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .select-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+      background: #fff;
+    }
+    .select-item:hover {
+      border-color: var(--primary);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+      transform: translateY(-2px);
+    }
+    .select-item img {
+      width: 62px;
+      height: 88px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #f1f5f9;
+      flex-shrink: 0;
+    }
+    .select-meta {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+    .select-title {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .select-sub {
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-bottom: 4px;
+    }
+    .select-tag {
+      display: inline-block;
+      font-size: 11px;
+      background: #eff6ff;
+      color: var(--primary);
+      padding: 2px 6px;
+      border-radius: 4px;
+      width: fit-content;
+    }
+
+    /* 结果弹窗内容 */
+    .result-section {
+      margin-bottom: 18px;
+    }
+    .result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .result-head strong { font-size: 14px; }
+
+    .copy-box {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 12.5px;
+      background: #f8fafc;
+      color: #0f172a;
+      resize: vertical;
+    }
+
+    .preview-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .result-panel {
+      display: none;
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .result-panel.open { display: block; }
+
+    @media (max-width: 600px) {
+      .options-grid { grid-template-columns: 1fr; }
+      .search-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>一键获取豆瓣模板</h1>
+    <p class="subtitle">输入剧名、电影名、豆瓣 ID 或豆瓣链接，选择影视后生成可直接粘贴到夸克圈「HTML源码」的模板。</p>
+
+    <div class="search-row">
+      <input id="queryInput" type="text" placeholder="例如：肖申克的救赎、庆余年、1292052 或豆瓣链接" autofocus />
+      <button id="searchBtn" class="btn btn-primary">一键获取</button>
+    </div>
+
+    <div class="options-grid">
+      <div class="field">
+        <label for="sizeInput">文件大小（可选，自动拼到推荐标题）</label>
+        <input id="sizeInput" type="text" placeholder="例如：18.5GB 或 单集2.3GB" />
+      </div>
+      <div class="field">
+        <label for="imgProxySelect">海报图片地址模式（解决防盗链）</label>
+        <select id="imgProxySelect">
+          <option value="https://wsrv.nl/?url=">wsrv.nl 图片代理（推荐）</option>
+          <option value="https://images.weserv.nl/?url=">images.weserv.nl 原插件代理</option>
+          <option value="">豆瓣原图链接（配合编辑器“本地化图片”或手动替换）</option>
+        </select>
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+          <label style="margin:0;">网盘下载链接（生成 [ttreply] 回复可见区块）</label>
+          <button id="addPanBtn" type="button" class="btn btn-secondary" style="height:28px; padding:0 10px; font-size:12px;">+ 添加网盘</button>
+        </div>
+        <div style="display:flex; gap:8px; align-items:flex-start; margin-bottom:10px;">
+          <textarea id="panSmartInput" rows="2" placeholder="智能粘贴解析：粘贴如&#10;两京十五日 (2026) 4K 杜比视界 简中内嵌 全 26 集【477.1G】&#10;夸克：https://pan.quark.cn/s/de9e098ec8be" style="flex:1; padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:13px; font-family:inherit; resize:vertical;"></textarea>
+          <button id="parsePanBtn" type="button" class="btn btn-secondary" style="height:54px; padding:0 14px; font-size:13px; white-space:nowrap;">解析填入</button>
+        </div>
+        <div id="panListContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+      <div class="field">
+        <label for="customPicInput">自定义海报链接（可贴 upload/attach/... 或整段 &lt;img&gt; 标签）</label>
+        <div style="display:flex; gap:6px;">
+          <input id="customPicInput" type="text" placeholder="上传论坛后复制地址或整段 <img> 贴入此处" style="flex:1;" />
+          <button id="applyPicBtn" type="button" class="btn btn-secondary" style="height:36px; padding:0 12px; font-size:12px; white-space:nowrap;">更新源码</button>
+        </div>
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label for="templateStyleSelect">模板风格</label>
+        <select id="templateStyleSelect">
+          <option value="kuakeq" selected>夸克圈原版（默认 · 使用站点自带 CSS 类名）</option>
+          <option value="mdb">阳光亚克力海报风（多站评分 · 浅色毛玻璃质感）</option>
+          <option value="fusion">融合美学版（夸克圈渐变徽章 + 夸克吧对齐排版 · 内联样式通用）</option>
+        </select>
+      </div>
+      <details style="grid-column: 1 / -1; font-size: 13px; color: var(--muted);">
+        <summary style="cursor:pointer; font-weight:600; color:var(--text);">多站评分设置与手动微调（IMDb / TMDB / 猫眼 / 时光网 / 烂番茄）</summary>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:10px; margin-top:10px;">
+          <div class="field"><label for="imdbScoreInput">IMDb 评分</label><input id="imdbScoreInput" type="text" placeholder="如 8.6" /></div>
+          <div class="field"><label for="tmdbScoreInput">TMDB 评分</label><input id="tmdbScoreInput" type="text" placeholder="如 8.3" /></div>
+          <div class="field"><label for="maoyanScoreInput">猫眼评分</label><input id="maoyanScoreInput" type="text" placeholder="自动抓取或手填" /></div>
+          <div class="field"><label for="mtimeScoreInput">时光网评分</label><input id="mtimeScoreInput" type="text" placeholder="如 8.3" /></div>
+          <div class="field"><label for="rtScoreInput">烂番茄</label><input id="rtScoreInput" type="text" placeholder="如 95%" /></div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:10px;">
+          <div class="field"><label for="omdbKeyInput">OMDb API Key（可选，自动抓 IMDb/烂番茄）</label><input id="omdbKeyInput" type="text" placeholder="免费 Key，保存在本地浏览器" /></div>
+          <div class="field"><label for="tmdbKeyInput">TMDB API Key（可选，自动抓 TMDB 评分）</label><input id="tmdbKeyInput" type="text" placeholder="v3 API Key，保存在本地浏览器" /></div>
+        </div>
+      </details>
+    </div>
+
+    <div id="statusBar" class="status-bar"></div>
+
+    <div class="tips">
+      <strong>发帖使用方法：</strong>在夸克圈发帖编辑器的工具栏点击 <strong>「HTML源码」(&lt;&gt;)</strong>，粘贴本工具复制出来的 HTML 源码点确定，即可得到与原插件完全一致的卡片效果。
+    </div>
+
+    <!-- 直接展示生成结果 -->
+    <div id="resultPanel" class="result-panel">
+      <div class="result-section">
+        <div class="result-head">
+          <strong>推荐帖子标题</strong>
+          <button id="copyTitleBtn" class="btn btn-secondary">复制标题</button>
+        </div>
+        <input id="titleOutput" type="text" readonly style="width:100%;" />
+      </div>
+
+      <div class="result-section">
+        <div class="result-head">
+          <strong>HTML 源码（粘贴到编辑器「HTML源码」弹窗中）</strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="downloadPosterBtn" class="btn btn-secondary">下载海报到本地</button>
+            <button id="copyHtmlBtn" class="btn btn-primary" style="height:36px;padding:0 14px;font-size:13px;">一键复制 HTML 源码</button>
+          </div>
+        </div>
+        <textarea id="htmlOutput" class="copy-box" rows="9" readonly></textarea>
+      </div>
+
+      <div class="result-section" style="margin-bottom:0;">
+        <div class="result-head">
+          <strong>效果预览</strong>
+        </div>
+        <div id="previewContainer" class="preview-box preview-card-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 选择影视弹窗 -->
+  <div id="selectModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>请选择匹配的影视</h2>
+        <button class="close-btn" data-close="selectModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="selectList" class="select-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const queryInput = document.getElementById('queryInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const sizeInput = document.getElementById('sizeInput');
+    const panSmartInput = document.getElementById('panSmartInput');
+    const parsePanBtn = document.getElementById('parsePanBtn');
+    const panListContainer = document.getElementById('panListContainer');
+    const addPanBtn = document.getElementById('addPanBtn');
+    const imgProxySelect = document.getElementById('imgProxySelect');
+    const customPicInput = document.getElementById('customPicInput');
+    const applyPicBtn = document.getElementById('applyPicBtn');
+    const templateStyleSelect = document.getElementById('templateStyleSelect');
+    const imdbScoreInput = document.getElementById('imdbScoreInput');
+    const tmdbScoreInput = document.getElementById('tmdbScoreInput');
+    const maoyanScoreInput = document.getElementById('maoyanScoreInput');
+    const mtimeScoreInput = document.getElementById('mtimeScoreInput');
+    const rtScoreInput = document.getElementById('rtScoreInput');
+    const omdbKeyInput = document.getElementById('omdbKeyInput');
+    const tmdbKeyInput = document.getElementById('tmdbKeyInput');
+    const statusBar = document.getElementById('statusBar');
+
+    omdbKeyInput.value = localStorage.getItem('douban_tpl_omdb_key') || '';
+    tmdbKeyInput.value = localStorage.getItem('douban_tpl_tmdb_key') || '';
+    omdbKeyInput.addEventListener('change', () => localStorage.setItem('douban_tpl_omdb_key', omdbKeyInput.value.trim()));
+    tmdbKeyInput.addEventListener('change', () => localStorage.setItem('douban_tpl_tmdb_key', tmdbKeyInput.value.trim()));
+
+    const selectModal = document.getElementById('selectModal');
+    const selectList = document.getElementById('selectList');
+    const resultPanel = document.getElementById('resultPanel');
+    const titleOutput = document.getElementById('titleOutput');
+    const htmlOutput = document.getElementById('htmlOutput');
+    const previewContainer = document.getElementById('previewContainer');
+
+    const copyTitleBtn = document.getElementById('copyTitleBtn');
+    const copyHtmlBtn = document.getElementById('copyHtmlBtn');
+    const downloadPosterBtn = document.getElementById('downloadPosterBtn');
+
+    let lastDetail = null;
+
+    function setStatus(msg, isError = false) {
+      statusBar.textContent = msg;
+      statusBar.className = isError ? 'status-bar error' : 'status-bar';
+    }
+
+    function openModal(el) { el.classList.add('open'); }
+    function closeModal(el) { el.classList.remove('open'); }
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        closeModal(document.getElementById(btn.dataset.close));
+      });
+    });
+
+    selectModal.addEventListener('click', (e) => {
+      if (e.target === selectModal) closeModal(selectModal);
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildOutputs(data, forLocalPreview = false) {
+      const picRaw = data.vod_pic || '';
+      let customPic = customPicInput.value.trim();
+      const imgSrcMatch = customPic.match(/\bsrc=["']([^"']+)["']/i);
+      if (imgSrcMatch) {
+        customPic = imgSrcMatch[1];
+      }
+      let picUrl = picRaw;
+      if (customPic) {
+        if (forLocalPreview && !customPic.startsWith('http') && !customPic.startsWith('/api/')) {
+          picUrl = 'https://www.kuakeq.com/' + customPic.replace(/^\/+/, '');
+        } else {
+          picUrl = customPic;
+        }
+      } else if (picRaw) {
+        if (forLocalPreview) {
+          picUrl = '/api/image?url=' + encodeURIComponent(picRaw);
+        } else {
+          const prefix = imgProxySelect.value;
+          picUrl = prefix ? prefix + picRaw : picRaw;
+        }
+      }
+
+      const scoreNum = Number(data.vod_score);
+      const badgeClass = (!isNaN(scoreNum) && scoreNum >= 6) ? 'badge-vlo2' : 'badge-vlo1';
+
+      let durationHtml = `<strong>片长：</strong>${escapeHtml(data.vod_duration)}`;
+      if (data.vod_episodes && data.vod_episodes !== '未知') {
+        durationHtml += ` 丨 <strong>集数：</strong>${escapeHtml(data.vod_episodes)}`;
+      }
+
+      const yinping = Array.isArray(data.vod_yinping)
+        ? data.vod_yinping.map(escapeHtml).join('<br>')
+        : escapeHtml(data.vod_yinping || '暂无');
+
+      let htmlStr = '';
+      if (templateStyleSelect.value === 'mdb') {
+        const origTitle = data.vod_original_title || '';
+        const subHeading = origTitle && origTitle !== data.vod_name
+          ? `${escapeHtml(origTitle)}（${escapeHtml(data.vod_year)}）`
+          : `${escapeHtml(data.vod_year)}`;
+        const durText = data.vod_episodes && data.vod_episodes !== '未知'
+          ? `${escapeHtml(data.vod_duration)} 丨 集数：${escapeHtml(data.vod_episodes)}`
+          : escapeHtml(data.vod_duration);
+        const imdbLinkHtml = data.vod_imdbid && data.vod_imdbid !== '暂无'
+          ? `<a href="${escapeHtml(data.vod_imdbid_url)}" target="_blank" style="color:#2563eb;text-decoration:none;">${escapeHtml(data.vod_imdbid)}</a>`
+          : '暂无';
+
+        const imdbVal = imdbScoreInput.value.trim();
+        const tmdbVal = tmdbScoreInput.value.trim();
+        const maoyanVal = maoyanScoreInput.value.trim();
+        const mtimeVal = mtimeScoreInput.value.trim();
+        const rtVal = rtScoreInput.value.trim();
+
+        const siteItem = (badge, bg, fg, label, score, href) => {
+          const scoreHtml = score ? ` <strong style="color:#d97706;">${escapeHtml(score)}</strong>` : '';
+          const tag = href && href !== '#' ? 'a' : 'span';
+          const linkAttrs = tag === 'a' ? `href="${escapeHtml(href)}" target="_blank"` : '';
+          return `<${tag} ${linkAttrs} style="display:inline-flex;align-items:center;gap:6px;color:#1e293b;text-decoration:none;font-size:13.5px;padding:5px 11px;border-radius:10px;background:rgba(255,255,255,0.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.92);box-shadow:0 2px 8px rgba(15,23,42,0.05);">` +
+            `<span style="display:inline-block;padding:1px 6px;border-radius:5px;background:${bg};color:${fg};font-size:11px;font-weight:700;">${badge}</span>` +
+            `<span>${label}${scoreHtml}</span></${tag}>`;
+        };
+
+        const ratingItems = [
+          siteItem('豆', '#47d05e', '#fff', '豆瓣', data.vod_score || '暂无', data.vod_doubanid_url),
+          siteItem('IMDb', '#f5c518', '#111', 'IMDb', imdbVal || '暂无', data.vod_imdbid_url),
+          siteItem('TMDB', '#01b4e4', '#fff', 'TMDB', tmdbVal || '暂无', data.tmdb_url || `https://www.themoviedb.org/search?query=${encodeURIComponent(data.vod_original_title || data.vod_name)}`),
+          siteItem('M', '#0081cc', '#fff', '时光网', mtimeVal || '暂无', `https://www.mtime.com/search/?q=${encodeURIComponent(data.vod_name)}`),
+          siteItem('猫', '#ef4238', '#fff', '猫眼', maoyanVal || '暂无', data.maoyan_url || `https://www.maoyan.com/query?kw=${encodeURIComponent(data.vod_name)}`),
+        ];
+        if (rtVal) {
+          ratingItems.push(siteItem('🍅', '#fa320a', '#fff', '烂番茄', rtVal, '#'));
+        }
+        ratingItems.push(siteItem('百科', '#3388ff', '#fff', '百度百科', '', `https://baike.baidu.com/item/${encodeURIComponent(data.vod_name)}`));
+
+        htmlStr =
+`<div style="box-sizing:border-box;padding:22px;border-radius:14px;background-color:#ffffff;border:1px solid #e2e8f0;font-family:'Microsoft YaHei',sans-serif;color:#1e293b;">
+  <table style="width:100%;border-collapse:collapse;border:0;margin:0;">
+    <tr>
+      <td style="width:196px;vertical-align:top;padding:0;border:0;">
+        <img src="${escapeHtml(picUrl)}" alt="${escapeHtml(data.vod_name)}" width="196" height="294" style="display:block;width:196px !important;max-width:196px !important;min-width:196px !important;height:294px !important;max-height:294px !important;object-fit:cover;border-radius:10px;border:2px solid #e2e8f0;margin:0 !important;">
+      </td>
+      <td style="vertical-align:top;padding:0 0 0 22px;border:0;">
+        <div style="margin:0 0 6px;font-size:24px;font-weight:700;color:#0f172a;line-height:1.25;">${escapeHtml(data.vod_name)}</div>
+        <div style="margin:0 0 12px;font-size:15px;color:#64748b;font-weight:500;">${subHeading}</div>
+        <div style="font-size:13.5px;color:#334155;line-height:1.85;">
+          <div><span style="color:#64748b;">导演：</span>${escapeHtml(data.vod_director)}</div>
+          <div><span style="color:#64748b;">编剧：</span>${escapeHtml(data.vod_writer)}</div>
+          <div><span style="color:#64748b;">主演：</span>${escapeHtml(data.vod_actor)}</div>
+          <div><span style="color:#64748b;">类型：</span>${escapeHtml(data.vod_class)}</div>
+          <div><span style="color:#64748b;">制片国家/地区：</span>${escapeHtml(data.vod_area)} &nbsp;|&nbsp; <span style="color:#64748b;">语言：</span>${escapeHtml(data.vod_lang)}</div>
+          <div><span style="color:#64748b;">上映/首播：</span>${escapeHtml(data.vod_pubdate)} &nbsp;|&nbsp; <span style="color:#64748b;">片长：</span>${durText}</div>
+          <div><span style="color:#64748b;">又名：</span>${escapeHtml(data.vod_sub)}</div>
+          <div><span style="color:#64748b;">豆瓣ID：</span><a href="${escapeHtml(data.vod_doubanid_url)}" target="_blank" style="color:#2563eb;text-decoration:none;margin-right:12px;">${escapeHtml(data.vod_doubanid)}</a><span style="color:#64748b;">IMDb：</span>${imdbLinkHtml}</div>
+        </div>
+        <div style="margin-top:14px;line-height:2.2;">
+          ${ratingItems.join(' ')}
+        </div>
+        <div style="margin-top:14px;padding:12px 15px;border-radius:10px;background-color:#f8fafc;border:1px solid #e2e8f0;color:#334155;font-size:13.5px;line-height:1.75;">
+          <span style="font-size:18px;color:#f59e0b;font-weight:700;margin-right:6px;line-height:1;">“</span>${yinping}
+        </div>
+      </td>
+    </tr>
+  </table>
+  <div style="margin-top:18px;padding-top:14px;border-top:1px solid #e2e8f0;">
+    <div style="font-size:15px;font-weight:700;color:#0f172a;margin:0 0 8px;padding-left:10px;border-left:4px solid #3b82f6;">剧情简介</div>
+    <p style="margin:0;font-size:13.5px;line-height:1.85;color:#334155;white-space:pre-wrap;text-indent:2em;">${escapeHtml(data.vod_content)}</p>
+  </div>
+</div>`;
+      } else if (templateStyleSelect.value === 'fusion') {
+        const metaRow = (label, valHtml) =>
+          `<div style="display:flex;align-items:flex-start;margin:0 0 4px;font-size:13.5px;line-height:1.65;">` +
+          `<span style="flex:none;width:72px;color:#64748b;">${label}</span>` +
+          `<span style="flex:1;min-width:0;color:#334155;word-break:break-word;">${valHtml}</span>` +
+          `</div>`;
+
+        const scoreBadgeBg = (!isNaN(scoreNum) && scoreNum >= 8)
+          ? 'linear-gradient(135deg,#FF6B6B 0%,#FF8E53 100%)'
+          : ((!isNaN(scoreNum) && scoreNum >= 6) ? 'rgba(245,158,11,0.14)' : 'rgba(37,99,235,0.12)');
+        const scoreBadgeColor = (!isNaN(scoreNum) && scoreNum >= 8)
+          ? '#ffffff'
+          : ((!isNaN(scoreNum) && scoreNum >= 6) ? '#b45309' : '#1d4ed8');
+
+        const durationVal = data.vod_episodes && data.vod_episodes !== '未知'
+          ? `${escapeHtml(data.vod_duration)} / 共 ${escapeHtml(data.vod_episodes)} 集`
+          : escapeHtml(data.vod_duration);
+
+        const idLinks =
+          `<span style="display:inline-block;color:#fff;background:#47d05e;padding:1px 5px;border-radius:4px;font-size:11px;font-weight:700;margin-right:4px;">豆</span>` +
+          `<a style="color:#2563eb;text-decoration:none;margin-right:12px;" href="${escapeHtml(data.vod_doubanid_url)}" target="_blank">${escapeHtml(data.vod_doubanid)}</a>` +
+          `<span style="display:inline-block;color:#3c3b3b;background:#ffe7a0;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:700;margin-right:4px;">IMDb</span>` +
+          `<a style="color:#2563eb;text-decoration:none;" href="${escapeHtml(data.vod_imdbid_url)}" target="_blank">${escapeHtml(data.vod_imdbid)}</a>`;
+
+        htmlStr =
+`<div style="box-sizing:border-box;padding:18px 20px;border:1px solid #e2e8f0;border-radius:12px;background-color:#f8fafc;font-family:'Microsoft YaHei',sans-serif;color:#334155;">
+  <table style="width:100%;border-collapse:collapse;border:0;margin:0;">
+    <tr>
+      <td style="width:180px;vertical-align:top;padding:0;border:0;">
+        <img src="${escapeHtml(picUrl)}" alt="${escapeHtml(data.vod_name)}" width="180" height="256" style="display:block;width:180px !important;max-width:180px !important;min-width:180px !important;height:256px !important;max-height:256px !important;object-fit:cover;border-radius:10px;background:#f1f5f9;margin:0 !important;">
+      </td>
+      <td style="vertical-align:top;padding:0 0 0 20px;border:0;">
+        <div style="margin-bottom:10px;line-height:1.4;">
+          <span style="font-size:20px;font-weight:700;color:#0f172a;">${escapeHtml(data.vod_name)}</span>
+          <span style="color:#64748b;font-size:15px;font-weight:400;">(${escapeHtml(data.vod_year)})</span>
+          <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;background-color:#fef3c7;color:#b45309;margin-left:8px;">★ 豆瓣 ${escapeHtml(data.vod_score)} 分</span>
+        </div>
+        ${metaRow('又名', escapeHtml(data.vod_sub))}
+        ${metaRow('导演', escapeHtml(data.vod_director))}
+        ${metaRow('编剧', escapeHtml(data.vod_writer))}
+        ${metaRow('主演', escapeHtml(data.vod_actor))}
+        ${metaRow('类型', escapeHtml(data.vod_class))}
+        ${metaRow('地区', `${escapeHtml(data.vod_area)} &nbsp;|&nbsp; <span style="color:#64748b;">语言：</span>${escapeHtml(data.vod_lang)}`)}
+        ${metaRow('上映', escapeHtml(data.vod_pubdate))}
+        ${metaRow('片长', durationVal)}
+        ${metaRow('链接', idLinks)}
+      </td>
+    </tr>
+  </table>
+  <div style="margin-top:16px;padding-top:14px;border-top:1px dashed #cbd5e1;">
+    <div style="font-size:15px;font-weight:700;color:#0f172a;margin:0 0 8px;padding-left:10px;border-left:4px solid #3b82f6;">剧情简介</div>
+    <p style="margin:0;font-size:14px;line-height:1.8;color:#334155;white-space:pre-wrap;text-indent:2em;">${escapeHtml(data.vod_content)}</p>
+  </div>
+  <div style="margin-top:14px;padding:14px 16px;border-radius:10px;background-color:#eef6ff;border:1px solid #dbeafe;">
+    <div style="font-size:14px;font-weight:700;color:#1e293b;margin:0 0 6px;">精选热评</div>
+    <div style="font-size:13.5px;line-height:1.75;color:#475569;">${yinping}</div>
+  </div>
+</div>`;
+      } else {
+        htmlStr =
+`<div class="movie-info">
+    <div class="movie-img" style="padding: 0; overflow: hidden; width: 203px !important;">
+        <img src="${escapeHtml(picUrl)}" alt="${escapeHtml(data.vod_name)}" style="width: 100%; height: auto; display: block; margin: 0;">
+    </div>
+    <div class="movie-info-content">
+        <span class="movie-title">${escapeHtml(data.vod_name)}<span class="year">(${escapeHtml(data.vod_year)})</span><span class="${badgeClass}">${escapeHtml(data.vod_score)}分</span></span>
+        <p class="content-list">${escapeHtml(data.vod_content)}</p>
+        <p><strong>又名：</strong>${escapeHtml(data.vod_sub)}</p>
+        <p><strong>导演：</strong>${escapeHtml(data.vod_director)}</p>
+        <p><strong>编剧：</strong>${escapeHtml(data.vod_writer)}</p>
+        <p class="actor-list"><strong>主演：</strong>${escapeHtml(data.vod_actor)}</p>
+        <p><strong>类型：</strong>${escapeHtml(data.vod_class)}</p>
+        <p><strong>制片地区：</strong>${escapeHtml(data.vod_area)} | <strong>上映时间：</strong>${escapeHtml(data.vod_pubdate)}</p>
+        <p><strong>影视语言：</strong>${escapeHtml(data.vod_lang)} | ${durationHtml}</p>
+        <p><span class="douban-logo">豆</span><strong>豆瓣ID：</strong><a style="color: #0084ff;" href="${escapeHtml(data.vod_doubanid_url)}" target="_blank">${escapeHtml(data.vod_doubanid)}</a> <span class="imdb-logo">IMDb</span><strong>IMDbID：</strong><a style="color: #0084ff;" href="${escapeHtml(data.vod_imdbid_url)}" target="_blank">${escapeHtml(data.vod_imdbid)}</a></p>
+    </div>
+</div>
+<h3>影视简介</h3>
+<p style="text-indent: 2em;">${escapeHtml(data.vod_content)}</p>
+<h4>影视热评</h4>
+<p><span class="custom-blockquote">${yinping}</span></p>
+<br>`;
+      }
+
+      const panItems = getPanItems(true);
+      const panBlocksMdb = panItems.map(({ name, url, text, title }) => {
+        const linkHtml = url.startsWith('http')
+          ? `<a title="${escapeHtml(title)}" href="${escapeHtml(url)}" target="_blank" style="color:#2563eb;text-decoration:underline;">${escapeHtml(text)}</a>`
+          : escapeHtml(url);
+        return `<div style="margin-bottom:8px;"><span style="display:inline-block;font-size:13px;font-weight:700;color:#0f172a;background:rgba(255,255,255,0.78);padding:3px 10px;border-left:3px solid #f59e0b;border-radius:6px;box-shadow:0 2px 6px rgba(15,23,42,0.05);margin-right:8px;">${escapeHtml(name)}</span>[ttreply]${linkHtml}[/ttreply]</div>`;
+      }).join('\n    ');
+
+      const panBlocksLight = panItems.map(({ name, url, text, title }) => {
+        const linkHtml = url.startsWith('http')
+          ? `<a title="${escapeHtml(title)}" href="${escapeHtml(url)}" target="_blank" style="color: #0084ff;">${escapeHtml(text)}</a>`
+          : escapeHtml(url);
+        return `<h5>${escapeHtml(name)}</h5>[ttreply]${linkHtml}[/ttreply]`;
+      }).join('\n');
+
+      if (templateStyleSelect.value === 'mdb') {
+        htmlStr = htmlStr.replace(
+          /\s*<\/div>\s*$/,
+          `\n  <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0;">
+    <div style="font-size:15px;font-weight:700;color:#0f172a;margin:0 0 10px;padding-left:10px;border-left:4px solid #3b82f6;">下载链接</div>
+    <div style="font-size:13.5px;line-height:1.8;color:#334155;">
+    ${panBlocksMdb}
+    </div>
+  </div>
+</div>`
+        );
+      } else {
+        htmlStr += `\n<h3>下载链接</h3>\n${panBlocksLight}`;
+      }
+
+      const sizeText = sizeInput.value.trim();
+      let titleStr = `${data.vod_name} (${data.vod_year}) [${data.vod_area}] [${data.vod_class}] ${data.vod_lang} / ${data.vod_score} 高分`;
+      if (sizeText) {
+        titleStr += ` [${sizeText}]`;
+      }
+
+      return { htmlStr, titleStr };
+    }
+
+    function renderResultModal() {
+      if (!lastDetail) return;
+      const { htmlStr, titleStr } = buildOutputs(lastDetail, false);
+      const { htmlStr: previewHtml } = buildOutputs(lastDetail, true);
+      titleOutput.value = titleStr;
+      htmlOutput.value = htmlStr;
+      previewContainer.innerHTML = previewHtml;
+    }
+
+    async function loadDetail(id) {
+      setStatus('正在获取豆瓣及多站评分详情，请稍候...');
+      closeModal(selectModal);
+      try {
+        const params = new URLSearchParams({ id });
+        if (omdbKeyInput.value.trim()) params.set('omdb_key', omdbKeyInput.value.trim());
+        if (tmdbKeyInput.value.trim()) params.set('tmdb_key', tmdbKeyInput.value.trim());
+        const res = await fetch('/api/detail?' + params.toString());
+        const json = await res.json();
+        if (!json.ok) {
+          setStatus(json.error || '获取详情失败', true);
+          return;
+        }
+        lastDetail = json.data;
+        imdbScoreInput.value = lastDetail.imdb_score || '';
+        tmdbScoreInput.value = lastDetail.tmdb_score || '';
+        maoyanScoreInput.value = lastDetail.maoyan_score || '';
+        rtScoreInput.value = lastDetail.rt_score || '';
+        renderResultModal();
+        setStatus('');
+        resultPanel.classList.add('open');
+        resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        setStatus('请求本地服务失败: ' + err.message, true);
+      }
+    }
+
+    async function handleSearch() {
+      const raw = queryInput.value.trim();
+      if (!raw) {
+        setStatus('请输入剧名、电影名、豆瓣ID或链接', true);
+        queryInput.focus();
+        return;
+      }
+
+      const urlMatch = /\/subject\/(\d+)/.exec(raw);
+      if (urlMatch) {
+        await loadDetail(urlMatch[1]);
+        return;
+      }
+      if (/^\d{6,}$/.test(raw)) {
+        await loadDetail(raw);
+        return;
+      }
+
+      searchBtn.disabled = true;
+      setStatus('正在搜索豆瓣影视，请稍候...');
+      try {
+        const res = await fetch('/api/search?q=' + encodeURIComponent(raw));
+        const json = await res.json();
+        if (!json.ok) {
+          setStatus(json.error || '搜索失败', true);
+          return;
+        }
+        const results = json.results || [];
+        if (results.length === 0) {
+          setStatus('未找到相关影视，请尝试更换关键词或直接输入豆瓣ID', true);
+          return;
+        }
+
+        selectList.innerHTML = '';
+        results.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'select-item';
+          const thumb = item.img ? '/api/image?url=' + encodeURIComponent(item.img) : '';
+          const typeLabel = item.type === 'tv' ? '剧集' : (item.type === 'movie' ? '电影' : (item.type || '影视'));
+          const epText = item.episode ? ` · ${item.episode}集` : '';
+          card.innerHTML = `
+            <img src="${escapeHtml(thumb)}" alt="${escapeHtml(item.title)}">
+            <div class="select-meta">
+              <div class="select-title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div>
+              <div class="select-sub" title="${escapeHtml(item.sub_title || '')}">${escapeHtml(item.sub_title || '—')}</div>
+              <span class="select-tag">${escapeHtml(item.year || '未知年份')} · ${escapeHtml(typeLabel)}${escapeHtml(epText)}</span>
+            </div>
+          `;
+          card.addEventListener('click', () => loadDetail(item.id));
+          selectList.appendChild(card);
+        });
+
+        setStatus('');
+        openModal(selectModal);
+      } catch (err) {
+        setStatus('搜索请求失败: ' + err.message, true);
+      } finally {
+        searchBtn.disabled = false;
+      }
+    }
+
+    async function copyText(text, btn, defaultLabel) {
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = '已复制 ✓';
+        btn.classList.add('btn-success');
+        setTimeout(() => {
+          btn.textContent = defaultLabel;
+          btn.classList.remove('btn-success');
+        }, 1600);
+      } catch {
+        alert('复制失败，请手动全选文本框内容复制。');
+      }
+    }
+
+    searchBtn.addEventListener('click', handleSearch);
+    queryInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleSearch();
+    });
+    const PAN_PRESETS = ['夸克网盘', '百度网盘', '光鸭云盘', '115网盘', '阿里云盘', '迅雷云盘', '自定义'];
+
+    function addPanRow(defaultType = '夸克网盘', defaultUrl = '', removable = true, defaultText = '', defaultTitle = '') {
+      const row = document.createElement('div');
+      row.className = 'pan-row';
+      row.style.cssText = 'display:flex; gap:8px; align-items:center; flex-wrap:wrap;';
+
+      const sel = document.createElement('select');
+      sel.style.cssText = 'width:130px; height:36px; font-size:13px; padding:0 8px; border:1px solid var(--border); border-radius:8px; background:#fff;';
+      PAN_PRESETS.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = p;
+        if (p === defaultType) opt.selected = true;
+        sel.appendChild(opt);
+      });
+
+      const customName = document.createElement('input');
+      customName.type = 'text';
+      customName.placeholder = '输入网盘名称';
+      customName.dataset.role = 'custom-name';
+      customName.style.cssText = 'width:110px; height:36px; font-size:13px; display:none;';
+
+      const urlInput = document.createElement('input');
+      urlInput.type = 'text';
+      urlInput.placeholder = '1. 链接地址（如 https://pan.quark.cn/s/...）';
+      urlInput.value = defaultUrl;
+      urlInput.dataset.role = 'url';
+      urlInput.style.cssText = 'flex:1.2; min-width:180px; height:36px; font-size:13px;';
+
+      const textInput = document.createElement('input');
+      textInput.type = 'text';
+      textInput.placeholder = '2. 显示文字（留空默认显示链接）';
+      textInput.value = defaultText;
+      textInput.dataset.role = 'text';
+      textInput.style.cssText = 'flex:1.2; min-width:170px; height:36px; font-size:13px;';
+
+      const titleInput = document.createElement('input');
+      titleInput.type = 'text';
+      titleInput.placeholder = '3. title标题（留空默认网盘名）';
+      titleInput.value = defaultTitle;
+      titleInput.dataset.role = 'title';
+      titleInput.style.cssText = 'flex:0.8; min-width:130px; height:36px; font-size:13px;';
+
+      sel.addEventListener('change', () => {
+        customName.style.display = sel.value === '自定义' ? 'block' : 'none';
+        renderResultModal();
+      });
+      customName.addEventListener('input', renderResultModal);
+      urlInput.addEventListener('input', renderResultModal);
+      textInput.addEventListener('input', renderResultModal);
+      titleInput.addEventListener('input', renderResultModal);
+
+      row.appendChild(sel);
+      row.appendChild(customName);
+      row.appendChild(urlInput);
+      row.appendChild(textInput);
+      row.appendChild(titleInput);
+
+      if (removable) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.textContent = '删除';
+        delBtn.className = 'btn btn-secondary';
+        delBtn.style.cssText = 'height:36px; padding:0 10px; font-size:12px;';
+        delBtn.addEventListener('click', () => {
+          row.remove();
+          renderResultModal();
+        });
+        row.appendChild(delBtn);
+      }
+
+      panListContainer.appendChild(row);
+    }
+
+    function getPanItems(includeEmptyDefault = false) {
+      const items = [];
+      panListContainer.querySelectorAll('.pan-row').forEach(row => {
+        const sel = row.querySelector('select');
+        const customName = row.querySelector('[data-role="custom-name"]').value.trim();
+        const url = row.querySelector('[data-role="url"]').value.trim();
+        const textVal = row.querySelector('[data-role="text"]').value.trim();
+        const titleVal = row.querySelector('[data-role="title"]').value.trim();
+        const name = sel.value === '自定义' ? (customName || '网盘') : sel.value;
+        const title = titleVal || name;
+        if (url) {
+          items.push({ name, url, text: textVal || url, title });
+        } else if (includeEmptyDefault && items.length === 0) {
+          items.push({ name, url: '请填入网盘链接', text: textVal || '请填入网盘链接', title });
+        }
+      });
+      return items;
+    }
+
+    function detectPanType(line, url) {
+      const s = (line + ' ' + url).toLowerCase();
+      if (s.includes('quark') || line.includes('夸克')) return '夸克网盘';
+      if (s.includes('baidu') || line.includes('百度')) return '百度网盘';
+      if (s.includes('guangya') || line.includes('光鸭')) return '光鸭云盘';
+      if (s.includes('115.com') || s.includes('115cdn') || line.includes('115')) return '115网盘';
+      if (s.includes('alipan') || s.includes('aliyundrive') || line.includes('阿里')) return '阿里云盘';
+      if (s.includes('xunlei') || line.includes('迅雷')) return '迅雷云盘';
+      return '夸克网盘';
+    }
+
+    function parseAndFillPanText() {
+      const raw = panSmartInput.value.trim();
+      if (!raw) return;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+      let pendingText = '';
+
+      for (const line of lines) {
+        const urlMatch = line.match(/https?:\/\/[^\s<>"']+/i);
+        if (urlMatch) {
+          const url = urlMatch[0];
+          const panType = detectPanType(line, url);
+          parsed.push({
+            type: panType,
+            url,
+            text: pendingText || url,
+            title: panType,
+          });
+        } else if (!/^提取码[:：\s]/i.test(line)) {
+          pendingText = line;
+        }
+      }
+
+      if (parsed.length === 0) {
+        setStatus('未在粘贴内容中识别到有效的 http/https 网盘链接', true);
+        return;
+      }
+
+      panListContainer.innerHTML = '';
+      parsed.forEach((item, idx) => {
+        addPanRow(item.type, item.url, idx > 0, item.text, item.title);
+      });
+      setStatus(`已自动解析并填入 ${parsed.length} 条网盘链接`);
+      renderResultModal();
+    }
+
+    parsePanBtn.addEventListener('click', parseAndFillPanText);
+    panSmartInput.addEventListener('paste', () => {
+      setTimeout(parseAndFillPanText, 30);
+    });
+
+    addPanRow('夸克网盘', '', false);
+    addPanBtn.addEventListener('click', () => addPanRow('百度网盘', '', true));
+
+    [
+      sizeInput, imgProxySelect, customPicInput, templateStyleSelect,
+      imdbScoreInput, tmdbScoreInput, maoyanScoreInput, mtimeScoreInput, rtScoreInput
+    ].forEach(el => {
+      el.addEventListener('input', renderResultModal);
+      el.addEventListener('change', renderResultModal);
+    });
+
+    downloadPosterBtn.addEventListener('click', () => {
+      if (!lastDetail || !lastDetail.vod_pic) {
+        alert('当前影视没有可下载的海报图片。');
+        return;
+      }
+      const fname = (lastDetail.vod_name || 'poster').replace(/[\\/:*?"<>|]/g, '_') + '.jpg';
+      const url = `/api/image?url=${encodeURIComponent(lastDetail.vod_pic)}&download=1&filename=${encodeURIComponent(fname)}`;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+
+    applyPicBtn.addEventListener('click', () => {
+      renderResultModal();
+      setStatus(lastDetail ? '已根据自定义海报链接更新 HTML 源码与预览' : '请先点击「一键获取」生成影视模板');
+    });
+
+    copyTitleBtn.addEventListener('click', () => copyText(titleOutput.value, copyTitleBtn, '复制标题'));
+    copyHtmlBtn.addEventListener('click', () => copyText(htmlOutput.value, copyHtmlBtn, '一键复制 HTML 源码'));
+  </script>
+</body>
+</html>
